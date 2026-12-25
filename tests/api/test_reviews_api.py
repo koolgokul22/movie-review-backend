@@ -208,6 +208,9 @@ def test_unexpected_error_returns_500_and_logs_it(client, caplog):
     assert response.status_code == 500
     error = response.json()["error"]
     assert error["code"] == "INTERNAL_SERVER_ERROR"
-    assert "database is down" in error["message"]
+    # The client gets a generic message; the real reason goes to the server log only
+    assert error["message"] == "Something went wrong"
+    assert "database is down" not in response.text
     assert error["details"] == []
     assert "Unhandled error on GET /api/v1/reviews/" in caplog.text
+    assert "database is down" in caplog.text
