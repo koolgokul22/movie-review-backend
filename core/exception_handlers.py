@@ -74,7 +74,7 @@ def unhandled_error_handler(req: Request, exc: Exception):
         content={
             "error": {
                 "code": "INTERNAL_SERVER_ERROR",
-                "message": f"Something went wrong {exc!s}",
+                "message": "Something went wrong",
                 "details": [],
             }
         },
