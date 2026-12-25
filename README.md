@@ -88,7 +88,7 @@ The tables are created on startup. Open http://127.0.0.1:8000/docs to try the AP
 ### Tests and lint
 
 ```bash
-pytest          # 64 tests
+python -m pytest  # 64 tests
 ruff check .
 ruff format --check .
 ```
