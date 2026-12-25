@@ -1,0 +1,16 @@
+# Secrets and local configuration
+.env
+
+# Databases (the real reviews.db and any local database files)
+*.db
+
+# Virtual environment
+venv/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Test and linter caches
+.pytest_cache/
+.ruff_cache/
