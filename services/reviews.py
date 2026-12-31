@@ -7,7 +7,12 @@ and calls the repository to read or write the data.
 
 from models.review import Review
 from repositories.review import ReviewRepository
-from schemas.review import ReviewCreate, ReviewPatch, ReviewUpdate
+from schemas.review import (
+    ReviewCreate,
+    ReviewFilters,
+    ReviewPatch,
+    ReviewUpdate,
+)
 from services.exceptions import ReviewNotFound
 
 
@@ -32,9 +37,9 @@ class ReviewService:
             raise ReviewNotFound(review_id)
         return review
 
-    def get_all_reviews(self) -> list[Review]:
-        """Return every review in the database."""
-        return self.repo.get_all()
+    def get_all_reviews(self, filters: ReviewFilters) -> list[Review]:
+        """Return one page of reviews that match the filters."""
+        return self.repo.get_all(filters)
 
     def post_review(self, review: ReviewCreate) -> Review:
         """Save a new review, recording the current user as its creator."""

@@ -6,10 +6,15 @@ Run from the project root:
 Running it again does nothing if users already exist.
 """
 
+import logging
+
 from sqlmodel import Session, select
 
 from core.database import create_tables, engine
+from core.logging_config import configure_logging
 from models.user import User, UserRole
+
+logger = logging.getLogger(__name__)
 
 # (fullname, username, city). The User model has no city column,
 # so the city is kept here as a reference for the sample data.
@@ -47,7 +52,7 @@ def seed_users() -> None:
 
     with Session(engine) as session:
         if session.exec(select(User)).first() is not None:
-            print("Users already exist, skipping seed.")
+            logger.info("Users already exist, skipping seed.")
             return
 
         for index, (fullname, username, _city) in enumerate(SEED_USERS):
@@ -62,8 +67,9 @@ def seed_users() -> None:
             )
         session.commit()
 
-    print(f"Added {len(SEED_USERS)} users.")
+    logger.info("Added %d users.", len(SEED_USERS))
 
 
 if __name__ == "__main__":
+    configure_logging()
     seed_users()

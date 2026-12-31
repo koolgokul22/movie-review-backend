@@ -4,13 +4,19 @@ Each test gets its own temporary database through the `client` fixture in
 tests/api/conftest.py.
 """
 
+import pytest
 from fastapi.testclient import TestClient
 
 from core.config import get_config
 from core.database import get_session
 from main import app
 
-VALID_REVIEW = {"movie_title": "Dune", "ratings": 5, "comments": "Great movie overall"}
+VALID_REVIEW = {
+    "movie_title": "Dune",
+    "language": "English",
+    "ratings": 5,
+    "comments": "Great movie overall",
+}
 
 
 def create_review(client, **changes):
@@ -104,7 +110,12 @@ def test_get_missing_review_returns_404_with_error_envelope(client):
 def test_put_replaces_every_field(client):
     """PUT with a full body replaces all three fields of the review."""
     created = create_review(client)
-    new_body = {"movie_title": "Dune 2", "ratings": 4, "comments": "Even better sequel"}
+    new_body = {
+        "movie_title": "Dune 2",
+        "language": "English",
+        "ratings": 4,
+        "comments": "Even better sequel",
+    }
 
     response = client.put(f"/api/v1/reviews/{created['review_id']}", json=new_body)
 
@@ -129,7 +140,7 @@ def test_put_with_missing_field_returns_422(client):
 
     response = client.put(
         f"/api/v1/reviews/{created['review_id']}",
-        json={"movie_title": "Dune 2", "ratings": 4},
+        json={"movie_title": "Dune 2", "language": "English", "ratings": 4},
     )
 
     assert response.status_code == 422
@@ -221,3 +232,65 @@ def test_api_title_comes_from_service_name(client):
     response = client.get("/openapi.json")
 
     assert response.json()["info"]["title"] == get_config().SERVICE_NAME
+
+
+def test_list_is_paged_with_20_by_default(client):
+    for number in range(25):
+        create_review(client, movie_title=f"Movie {number}")
+
+    first = client.get("/api/v1/reviews/").json()
+    second = client.get("/api/v1/reviews/?offset=20").json()
+
+    assert len(first) == 20
+    assert [review["movie_title"] for review in second] == [
+        f"Movie {number}" for number in range(20, 25)
+    ]
+
+
+@pytest.mark.parametrize(
+    "query, expected",
+    [
+        ("limit=1", ["Dune"]),
+        ("language=Tamil", ["Vikram"]),
+        ("min_rating=4", ["Dune", "Vikram"]),
+        ("search=DUN", ["Dune"]),
+        ("language=Tamil&min_rating=5", []),
+        ("search=%25", []),
+    ],
+)
+def test_list_filters(client, query, expected):
+    create_review(client, movie_title="Dune", ratings=5)
+    create_review(client, movie_title="Vikram", language="Tamil", ratings=4)
+    create_review(client, movie_title="Heat", ratings=2)
+
+    response = client.get(f"/api/v1/reviews/?{query}")
+
+    assert response.status_code == 200
+    assert [review["movie_title"] for review in response.json()] == expected
+
+
+@pytest.mark.parametrize(
+    "query, field",
+    [
+        ("limit=0", "limit"),
+        ("limit=101", "limit"),
+        ("offset=-1", "offset"),
+        ("min_rating=6", "min_rating"),
+        ("language=French", "language"),
+    ],
+)
+def test_list_rejects_bad_query(client, query, field):
+    response = client.get(f"/api/v1/reviews/?{query}")
+
+    assert response.status_code == 422
+    assert response.json()["error"]["details"][0]["field"] == field
+
+
+@pytest.mark.parametrize("language", [None, "French"])
+def test_create_requires_a_supported_language(client, language):
+    body = {**VALID_REVIEW, "language": language}
+
+    response = client.post("/api/v1/reviews/", json=body)
+
+    assert response.status_code == 422
+    assert response.json()["error"]["details"][0]["field"] == "language"

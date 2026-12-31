@@ -1,5 +1,6 @@
 """Application entry point: creates the FastAPI app, its routes, and its startup steps."""
 
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -7,18 +8,22 @@ from fastapi import FastAPI
 from core.config import get_config
 from core.database import create_tables
 from core.exception_handlers import register_exception_handlers
+from core.logging_config import configure_logging
 from models.review import Review  # noqa: F401 (registers the review table)
 from models.user import User  # noqa: F401 (registers the user table)
 from routes import health, reviews, root
+
+configure_logging()
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Create database tables on startup. Runs once when the app starts and stops."""
-    print("Before applications starts...")
+    logger.info("Application starting")
     create_tables()
     yield
-    print("After application was stopped...")
+    logger.info("Application stopped")
 
 
 API_V1 = "/api/v1"

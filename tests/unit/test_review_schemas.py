@@ -13,7 +13,12 @@ from schemas.review import ReviewCreate, ReviewPatch, ReviewRead, ReviewUpdate
 def test_create_accepts_valid_review():
     """A valid body builds a ReviewCreate with the values as given."""
     # arrange and act: building the schema runs the validation rules
-    review = ReviewCreate(movie_title="Dune", ratings=5, comments="Great movie overall")
+    review = ReviewCreate(
+        movie_title="Dune",
+        language="English",
+        ratings=5,
+        comments="Great movie overall",
+    )
 
     # assert: the values are stored as given
     assert review.movie_title == "Dune"
@@ -26,27 +31,38 @@ def test_create_rejects_rating_outside_1_to_5(ratings):
     """Ratings of 0 and 6 are outside the 1 to 5 range and are rejected."""
     with pytest.raises(ValidationError):
         ReviewCreate(
-            movie_title="Dune", ratings=ratings, comments="Great movie overall"
+            movie_title="Dune",
+            language="English",
+            ratings=ratings,
+            comments="Great movie overall",
         )
 
 
 def test_create_rejects_empty_title():
     """An empty movie title is rejected."""
     with pytest.raises(ValidationError):
-        ReviewCreate(movie_title="", ratings=5, comments="Great movie overall")
+        ReviewCreate(
+            movie_title="",
+            language="English",
+            ratings=5,
+            comments="Great movie overall",
+        )
 
 
 def test_create_rejects_short_comment():
     """A comment shorter than 5 characters is rejected."""
     with pytest.raises(ValidationError):
-        ReviewCreate(movie_title="Dune", ratings=5, comments="Ok")
+        ReviewCreate(movie_title="Dune", language="English", ratings=5, comments="Ok")
 
 
 @pytest.mark.parametrize("ratings", [1, 5])
 def test_create_accepts_rating_at_each_limit(ratings):
     """The lowest and highest ratings, 1 and 5, are accepted."""
     review = ReviewCreate(
-        movie_title="Dune", ratings=ratings, comments="Great movie overall"
+        movie_title="Dune",
+        language="English",
+        ratings=ratings,
+        comments="Great movie overall",
     )
 
     assert review.ratings == ratings
@@ -55,7 +71,10 @@ def test_create_accepts_rating_at_each_limit(ratings):
 def test_create_accepts_title_of_255_characters():
     """A title of exactly 255 characters, the maximum, is accepted."""
     review = ReviewCreate(
-        movie_title="T" * 255, ratings=5, comments="Great movie overall"
+        movie_title="T" * 255,
+        language="English",
+        ratings=5,
+        comments="Great movie overall",
     )
 
     assert len(review.movie_title) == 255
@@ -64,12 +83,19 @@ def test_create_accepts_title_of_255_characters():
 def test_create_rejects_title_of_256_characters():
     """A title of 256 characters is one over the maximum and is rejected."""
     with pytest.raises(ValidationError):
-        ReviewCreate(movie_title="T" * 256, ratings=5, comments="Great movie overall")
+        ReviewCreate(
+            movie_title="T" * 256,
+            language="English",
+            ratings=5,
+            comments="Great movie overall",
+        )
 
 
 def test_create_accepts_comment_of_5_characters():
     """A comment of exactly 5 characters, the minimum, is accepted."""
-    review = ReviewCreate(movie_title="Dune", ratings=5, comments="Great")
+    review = ReviewCreate(
+        movie_title="Dune", language="English", ratings=5, comments="Great"
+    )
 
     assert len(review.comments) == 5
 
@@ -77,12 +103,14 @@ def test_create_accepts_comment_of_5_characters():
 def test_create_rejects_comment_of_4_characters():
     """A comment of 4 characters is one under the minimum and is rejected."""
     with pytest.raises(ValidationError):
-        ReviewCreate(movie_title="Dune", ratings=5, comments="Good")
+        ReviewCreate(movie_title="Dune", language="English", ratings=5, comments="Good")
 
 
 def test_create_accepts_comment_of_500_characters():
     """A comment of exactly 500 characters, the maximum, is accepted."""
-    review = ReviewCreate(movie_title="Dune", ratings=5, comments="C" * 500)
+    review = ReviewCreate(
+        movie_title="Dune", language="English", ratings=5, comments="C" * 500
+    )
 
     assert len(review.comments) == 500
 
@@ -90,7 +118,9 @@ def test_create_accepts_comment_of_500_characters():
 def test_create_rejects_comment_of_501_characters():
     """A comment of 501 characters is one over the maximum and is rejected."""
     with pytest.raises(ValidationError):
-        ReviewCreate(movie_title="Dune", ratings=5, comments="C" * 501)
+        ReviewCreate(
+            movie_title="Dune", language="English", ratings=5, comments="C" * 501
+        )
 
 
 def test_patch_accepts_empty_body():
@@ -150,7 +180,7 @@ def test_patch_accepts_values_at_limits(field, value):
 def test_update_requires_every_field():
     """A PUT body without every field is rejected."""
     with pytest.raises(ValidationError):
-        ReviewUpdate(movie_title="Dune 2", ratings=4)
+        ReviewUpdate(movie_title="Dune 2", language="English", ratings=4)
 
 
 def test_read_builds_from_a_review_object():
@@ -158,6 +188,7 @@ def test_read_builds_from_a_review_object():
     review = Review(
         review_id=1,
         movie_title="Dune",
+        language="English",
         ratings=5,
         comments="Great movie overall",
         created_by=1,
