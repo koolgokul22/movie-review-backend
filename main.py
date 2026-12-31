@@ -31,6 +31,7 @@ app = FastAPI(
     terms_of_service="https://example.com/terms",
     license_info={"name": "WTFPL", "url": "http://www.wtfpl.net/"},
     servers=[
+        {"url": "/", "description": "Current host"},
         {
             "url": "http://127.0.0.1:8000",
             "description": "Local development (default port)",
