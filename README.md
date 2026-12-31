@@ -1,6 +1,6 @@
 # Movie Reviews Backend
 
-A REST API for movie reviews, built with **FastAPI** and **SQLModel**. It handles create, read, update (full and partial) and delete, checks every request, and returns every error in one JSON shape. Routes, business rules and database access each sit in their own layer, and 64 tests cover all three.
+A REST API for movie reviews, built with **FastAPI** and **SQLModel**. It handles create, read, update (full and partial) and delete, checks every request, and returns every error in one JSON shape. Routes, business rules and database access each sit in their own layer, and 69 tests cover all three.
 
 [![CI](https://github.com/koolgokul22/movie-review-backend/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/koolgokul22/movie-review-backend/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
@@ -83,21 +83,27 @@ python -m scripts.seed_users        # optional: 25 sample users
 uvicorn main:app --reload
 ```
 
+| Variable | Purpose |
+|---|---|
+| `DB_URL` | Database connection string |
+| `SERVICE_ENV` | SQL statements are logged only when this is `development`. Use `production` on a deployed server |
+| `SERVICE_NAME` | Title shown in the API docs |
+
 The tables are created on startup. Open http://127.0.0.1:8000/docs to try the API.
 
 ### Tests and lint
 
 ```bash
-python -m pytest  # 64 tests
+python -m pytest  # 69 tests
 ruff check .
 ruff format --check .
 ```
 
 | Layer | Folder | Tests | What they check |
 |---|---|---|---|
-| Unit | `tests/unit` | 42 | Schema limits and the service's rules, with a mocked repository |
+| Unit | `tests/unit` | 46 | Schema limits, settings, and the service's rules with a mocked repository |
 | Integration | `tests/integration` | 5 | Repository queries against a real SQLite file |
-| API | `tests/api` | 17 | HTTP status codes and bodies, including the error format |
+| API | `tests/api` | 18 | HTTP status codes and bodies, including the error format |
 
 Each test gets its own temporary SQLite file, so your local database is never touched. GitHub Actions runs the lint and the tests on every push and pull request.
 
