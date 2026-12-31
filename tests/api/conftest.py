@@ -4,7 +4,8 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, SQLModel, create_engine
 
-from core.database import get_session
+from core.database import enable_sqlite_foreign_keys, get_session
+from core.startup import ensure_default_user
 from main import app
 
 
@@ -18,7 +19,10 @@ def client(tmp_path):
     after the test.
     """
     engine = create_engine(f"sqlite:///{(tmp_path / 'api.db').as_posix()}")
+    enable_sqlite_foreign_keys(engine)
     SQLModel.metadata.create_all(engine)
+    with Session(engine) as db:
+        ensure_default_user(db)
 
     def override_get_session():
         """Replace the app's database session with one on the temporary file."""

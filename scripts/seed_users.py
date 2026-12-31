@@ -3,7 +3,7 @@
 Run from the project root:
     python -m scripts.seed_users
 
-Running it again does nothing if users already exist.
+Running it again adds only the sample users that are missing.
 """
 
 import logging
@@ -47,27 +47,32 @@ SEED_USERS = [
 ]
 
 
+def add_missing_users(session: Session) -> int:
+    """Add the sample users that are not in the database yet and return how many."""
+    existing = set(session.exec(select(User.username)).all())
+    added = 0
+    for index, (fullname, username, _city) in enumerate(SEED_USERS):
+        if username in existing:
+            continue
+        role = UserRole.ADMIN if index == 0 else UserRole.USER
+        session.add(
+            User(
+                username=username,
+                fullname=fullname,
+                email=f"{username}@example.com",
+                role=role,
+            )
+        )
+        added += 1
+    session.commit()
+    return added
+
+
 def seed_users() -> None:
     create_tables()
 
     with Session(engine) as session:
-        if session.exec(select(User)).first() is not None:
-            logger.info("Users already exist, skipping seed.")
-            return
-
-        for index, (fullname, username, _city) in enumerate(SEED_USERS):
-            role = UserRole.ADMIN if index == 0 else UserRole.USER
-            session.add(
-                User(
-                    username=username,
-                    fullname=fullname,
-                    email=f"{username}@example.com",
-                    role=role,
-                )
-            )
-        session.commit()
-
-    logger.info("Added %d users.", len(SEED_USERS))
+        logger.info("Added %d users.", add_missing_users(session))
 
 
 if __name__ == "__main__":

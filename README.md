@@ -1,6 +1,6 @@
 # Movie Reviews Backend
 
-A REST API for movie reviews, built with **FastAPI** and **SQLModel**. It handles create, read, update (full and partial) and delete, checks every request, and returns every error in one JSON shape. Routes, business rules and database access each sit in their own layer, and 86 tests cover all three.
+A REST API for movie reviews, built with **FastAPI** and **SQLModel**. It handles create, read, update (full and partial) and delete, checks every request, and returns every error in one JSON shape. Routes, business rules and database access each sit in their own layer, and 109 tests cover all three.
 
 [![CI](https://github.com/koolgokul22/movie-review-backend/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/koolgokul22/movie-review-backend/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
@@ -14,7 +14,7 @@ A REST API for movie reviews, built with **FastAPI** and **SQLModel**. It handle
 
 - **Layered design:** routes stay thin. A service holds the rules, a repository runs the queries, and FastAPI dependencies wire them together for each request.
 - **PUT and PATCH done properly:** PUT replaces the whole review. PATCH changes only the fields you send, rejects an explicit `null`, and saves nothing when the body is empty.
-- **Validation:** titles are 1 to 255 characters, ratings 1 to 5, comments 5 to 500 characters, and language is English, Tamil, Hindi or Telugu.
+- **Validation:** titles are 1 to 255 characters, ratings 1 to 5, comments 5 to 500 characters, and language is one of 18: English, Tamil, Hindi, Telugu, Malayalam, Kannada, Bengali, Marathi, Punjabi, Spanish, French, German, Italian, Portuguese, Russian, Mandarin, Japanese and Korean.
 - **One error format:** every error, from a missing review to an unexpected crash, comes back as `{"error": {"code", "message", "details"}}`.
 - **Paging and filters:** list reviews by language, minimum rating or title, a page at a time.
 - **Safe logging:** the app uses `logging`, and SQL parameter values are hidden.
@@ -41,7 +41,7 @@ All routes are under `/api/v1`. Interactive docs are at `/docs` (Swagger UI) and
 |---|---|---|
 | `limit` | Reviews per page, 1 to 100 | 20 |
 | `offset` | Reviews to skip | 0 |
-| `language` | `English`, `Tamil`, `Hindi` or `Telugu` | any |
+| `language` | One of the 18 supported languages | any |
 | `min_rating` | Lowest rating to include, 1 to 5 | any |
 | `search` | Text to find in the title, ignoring case | any |
 
@@ -107,13 +107,14 @@ If you have a `reviews.db` from an earlier version, delete it first. It has no `
 | `DB_URL` | Database connection string |
 | `SERVICE_ENV` | SQL statements are logged only when this is `DEV`. Other values, such as `UAT` or `PROD`, keep logging off |
 | `SERVICE_NAME` | Title shown in the API docs |
+| `SEED_DEMO_DATA` | `true` loads 50 sample reviews at startup when there are none. Off by default |
 
-The tables are created on startup. Open http://127.0.0.1:8000/docs to try the API.
+On startup the app creates the tables and, if there are no users, a default user that new reviews belong to. Open http://127.0.0.1:8000/docs to try the API.
 
 ### Tests and lint
 
 ```bash
-python -m pytest  # 86 tests
+python -m pytest  # 109 tests
 ruff check .
 ruff format --check .
 ```
@@ -121,8 +122,8 @@ ruff format --check .
 | Layer | Folder | Tests | What they check |
 |---|---|---|---|
 | Unit | `tests/unit` | 47 | Schema limits, settings, logging safety, and the service's rules with a mocked repository |
-| Integration | `tests/integration` | 5 | Repository queries against a real SQLite file |
-| API | `tests/api` | 34 | HTTP status codes and bodies, filters, the error format, and the seed script |
+| Integration | `tests/integration` | 10 | Repository queries, foreign keys and startup data on a real SQLite file |
+| API | `tests/api` | 52 | HTTP status codes and bodies, filters, the error format, and the seed script |
 
 Each test gets its own temporary SQLite file, so your local database is never touched. GitHub Actions runs the lint and the tests on every push and pull request.
 

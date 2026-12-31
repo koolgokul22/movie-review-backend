@@ -15,6 +15,20 @@ class Language(StrEnum):
     TAMIL = "Tamil"
     HINDI = "Hindi"
     TELUGU = "Telugu"
+    MALAYALAM = "Malayalam"
+    KANNADA = "Kannada"
+    BENGALI = "Bengali"
+    MARATHI = "Marathi"
+    PUNJABI = "Punjabi"
+    SPANISH = "Spanish"
+    FRENCH = "French"
+    GERMAN = "German"
+    ITALIAN = "Italian"
+    PORTUGUESE = "Portuguese"
+    RUSSIAN = "Russian"
+    MANDARIN = "Mandarin"
+    JAPANESE = "Japanese"
+    KOREAN = "Korean"
 
 
 class ReviewBase(AuditBase):

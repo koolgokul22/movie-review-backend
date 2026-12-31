@@ -6,9 +6,10 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from core.config import get_config
-from core.database import create_tables
+from core.database import create_tables, engine
 from core.exception_handlers import register_exception_handlers
 from core.logging_config import configure_logging
+from core.startup import prepare_data
 from models.review import Review  # noqa: F401 (registers the review table)
 from models.user import User  # noqa: F401 (registers the user table)
 from routes import health, reviews, root
@@ -22,6 +23,7 @@ async def lifespan(app: FastAPI):
     """Create database tables on startup. Runs once when the app starts and stops."""
     logger.info("Application starting")
     create_tables()
+    prepare_data(engine, seed_demo_data=get_config().SEED_DEMO_DATA)
     yield
     logger.info("Application stopped")
 

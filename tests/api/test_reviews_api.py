@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from core.config import get_config
 from core.database import get_session
 from main import app
+from models.review import Language
 
 VALID_REVIEW = {
     "movie_title": "Dune",
@@ -276,7 +277,7 @@ def test_list_filters(client, query, expected):
         ("limit=101", "limit"),
         ("offset=-1", "offset"),
         ("min_rating=6", "min_rating"),
-        ("language=French", "language"),
+        ("language=Klingon", "language"),
     ],
 )
 def test_list_rejects_bad_query(client, query, field):
@@ -286,7 +287,7 @@ def test_list_rejects_bad_query(client, query, field):
     assert response.json()["error"]["details"][0]["field"] == field
 
 
-@pytest.mark.parametrize("language", [None, "French"])
+@pytest.mark.parametrize("language", [None, "Klingon"])
 def test_create_requires_a_supported_language(client, language):
     body = {**VALID_REVIEW, "language": language}
 
@@ -294,3 +295,10 @@ def test_create_requires_a_supported_language(client, language):
 
     assert response.status_code == 422
     assert response.json()["error"]["details"][0]["field"] == "language"
+
+
+@pytest.mark.parametrize("language", list(Language))
+def test_every_supported_language_is_accepted(client, language):
+    review = create_review(client, language=language.value)
+
+    assert review["language"] == language.value
