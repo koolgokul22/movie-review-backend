@@ -11,11 +11,12 @@ ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
 
 
 class Settings(BaseSettings):
-    """Settings the app needs: the database URL, environment name, and service name."""
+    """Settings the app needs: the database URL, names, and demo data switch."""
 
     DB_URL: SecretStr
     SERVICE_ENV: str
     SERVICE_NAME: str
+    SEED_DEMO_DATA: bool = False
 
     model_config = SettingsConfigDict(env_file=ENV_FILE)
 

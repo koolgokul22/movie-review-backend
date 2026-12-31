@@ -5,18 +5,28 @@ result. Errors such as a missing review are raised as exceptions and turned
 into responses by the handlers in core/exception_handlers.py.
 """
 
-from fastapi import APIRouter, status
+from typing import Annotated
+
+from fastapi import APIRouter, Query, status
 
 from routes.deps import ReviewServiceDep
-from schemas.review import ReviewCreate, ReviewPatch, ReviewRead, ReviewUpdate
+from schemas.review import (
+    ReviewCreate,
+    ReviewFilters,
+    ReviewPatch,
+    ReviewRead,
+    ReviewUpdate,
+)
 
 router = APIRouter(prefix="/reviews", tags=["reviews"])
 
 
 @router.get("/", response_model=list[ReviewRead])
-def get_all_reviews(service: ReviewServiceDep):
-    """List every review."""
-    return service.get_all_reviews()
+def get_all_reviews(
+    filters: Annotated[ReviewFilters, Query()], service: ReviewServiceDep
+):
+    """List reviews, 20 per page by default, with optional filters."""
+    return service.get_all_reviews(filters)
 
 
 @router.get("/{review_id}", response_model=ReviewRead)

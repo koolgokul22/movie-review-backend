@@ -8,11 +8,14 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from models.review import Language
+
 
 class ReviewFields(BaseModel):
     """The fields a client sends, with their validation rules."""
 
     movie_title: str = Field(min_length=1, max_length=255)
+    language: Language
     ratings: int = Field(ge=1, le=5)
     comments: str = Field(min_length=5, max_length=500)
 
@@ -29,10 +32,11 @@ class ReviewPatch(ReviewFields):
     """Body for PATCH: every field is optional, and only the sent fields change."""
 
     movie_title: str | None = Field(default=None, min_length=1, max_length=255)
+    language: Language | None = None
     ratings: int | None = Field(default=None, ge=1, le=5)
     comments: str | None = Field(default=None, min_length=5, max_length=500)
 
-    @field_validator("movie_title", "ratings", "comments")
+    @field_validator("movie_title", "language", "ratings", "comments")
     @classmethod
     def reject_explicit_null(cls, value):
         """Reject null for a field that was sent.
@@ -47,6 +51,16 @@ class ReviewPatch(ReviewFields):
         if value is None:
             raise ValueError("must not be null")
         return value
+
+
+class ReviewFilters(BaseModel):
+    """Query parameters for listing reviews: paging and optional filters."""
+
+    limit: int = Field(default=20, ge=1, le=100)
+    offset: int = Field(default=0, ge=0, le=1_000_000)
+    language: Language | None = None
+    min_rating: int | None = Field(default=None, ge=1, le=5)
+    search: str | None = Field(default=None, min_length=1, max_length=255)
 
 
 class ReviewRead(ReviewFields):

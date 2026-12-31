@@ -3,13 +3,18 @@
 Run from the project root:
     python -m scripts.seed_users
 
-Running it again does nothing if users already exist.
+Running it again adds only the sample users that are missing.
 """
+
+import logging
 
 from sqlmodel import Session, select
 
 from core.database import create_tables, engine
+from core.logging_config import configure_logging
 from models.user import User, UserRole
+
+logger = logging.getLogger(__name__)
 
 # (fullname, username, city). The User model has no city column,
 # so the city is kept here as a reference for the sample data.
@@ -42,28 +47,34 @@ SEED_USERS = [
 ]
 
 
+def add_missing_users(session: Session) -> int:
+    """Add the sample users that are not in the database yet and return how many."""
+    existing = set(session.exec(select(User.username)).all())
+    added = 0
+    for index, (fullname, username, _city) in enumerate(SEED_USERS):
+        if username in existing:
+            continue
+        role = UserRole.ADMIN if index == 0 else UserRole.USER
+        session.add(
+            User(
+                username=username,
+                fullname=fullname,
+                email=f"{username}@example.com",
+                role=role,
+            )
+        )
+        added += 1
+    session.commit()
+    return added
+
+
 def seed_users() -> None:
     create_tables()
 
     with Session(engine) as session:
-        if session.exec(select(User)).first() is not None:
-            print("Users already exist, skipping seed.")
-            return
-
-        for index, (fullname, username, _city) in enumerate(SEED_USERS):
-            role = UserRole.ADMIN if index == 0 else UserRole.USER
-            session.add(
-                User(
-                    username=username,
-                    fullname=fullname,
-                    email=f"{username}@example.com",
-                    role=role,
-                )
-            )
-        session.commit()
-
-    print(f"Added {len(SEED_USERS)} users.")
+        logger.info("Added %d users.", add_missing_users(session))
 
 
 if __name__ == "__main__":
+    configure_logging()
     seed_users()

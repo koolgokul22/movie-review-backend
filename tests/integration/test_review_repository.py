@@ -7,12 +7,14 @@ from SQLAlchemy's in-memory copy.
 
 from models.review import Review
 from repositories.review import ReviewRepository
+from schemas.review import ReviewFilters
 
 
-def make_review(movie_title="Dune", ratings=5):
+def make_review(movie_title="Dune", language="English", ratings=5):
     """Build an unsaved Review with a valid comment and creator id 1."""
     return Review(
         movie_title=movie_title,
+        language="English",
         ratings=ratings,
         comments="Great movie, loved it",
         created_by=1,
@@ -46,7 +48,7 @@ def test_get_all_returns_every_saved_review(session):
     repo.add(make_review("Heat"))
     session.expire_all()
 
-    titles = [review.movie_title for review in repo.get_all()]
+    titles = [review.movie_title for review in repo.get_all(ReviewFilters())]
 
     assert sorted(titles) == ["Dune", "Heat"]
 
