@@ -86,7 +86,7 @@ uvicorn main:app --reload
 | Variable | Purpose |
 |---|---|
 | `DB_URL` | Database connection string |
-| `SERVICE_ENV` | SQL statements are logged only when this is `development`. Use `PROD` on a deployed server |
+| `SERVICE_ENV` | SQL statements are logged only when this is `DEV`. Other values, such as `UAT` or `PROD`, keep logging off |
 | `SERVICE_NAME` | Title shown in the API docs |
 
 The tables are created on startup. Open http://127.0.0.1:8000/docs to try the API.

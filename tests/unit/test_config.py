@@ -7,9 +7,9 @@ from core.config import Settings
 
 @pytest.mark.parametrize(
     ("service_env", "expected"),
-    [("development", True), ("PROD", False), ("ci", False), ("", False)],
+    [("DEV", True), ("UAT", False), ("PROD", False), ("", False)],
 )
-def test_sql_echo_is_on_only_in_development(service_env, expected):
+def test_sql_echo_is_on_only_in_dev(service_env, expected):
     settings = Settings(
         _env_file=None,
         DB_URL="sqlite://",
