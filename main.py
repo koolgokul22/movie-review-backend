@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from core.config import get_config
 from core.database import create_tables
 from core.exception_handlers import register_exception_handlers
 from models.review import Review  # noqa: F401 (registers the review table)
@@ -23,7 +24,7 @@ async def lifespan(app: FastAPI):
 API_V1 = "/api/v1"
 
 app = FastAPI(
-    title="Movie Reviews Backend",
+    title=get_config().SERVICE_NAME,
     summary="REST API for managing movie reviews",
     description="CRUD API for creating, retrieving, updating, and deleting movie reviews.",
     version="1.0.0",

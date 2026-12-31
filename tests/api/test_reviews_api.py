@@ -6,6 +6,7 @@ tests/api/conftest.py.
 
 from fastapi.testclient import TestClient
 
+from core.config import get_config
 from core.database import get_session
 from main import app
 
@@ -214,3 +215,9 @@ def test_unexpected_error_returns_500_and_logs_it(client, caplog):
     assert error["details"] == []
     assert "Unhandled error on GET /api/v1/reviews/" in caplog.text
     assert "database is down" in caplog.text
+
+
+def test_api_title_comes_from_service_name(client):
+    response = client.get("/openapi.json")
+
+    assert response.json()["info"]["title"] == get_config().SERVICE_NAME

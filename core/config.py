@@ -19,6 +19,11 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=ENV_FILE)
 
+    @property
+    def sql_echo(self) -> bool:
+        """Log SQL statements only in the DEV environment."""
+        return self.SERVICE_ENV == "DEV"
+
 
 @lru_cache
 def get_config() -> Settings:

@@ -5,7 +5,7 @@ from sqlmodel import Session, SQLModel, create_engine
 from core.config import get_config
 
 config = get_config()
-engine = create_engine(config.DB_URL.get_secret_value(), echo=True)
+engine = create_engine(config.DB_URL.get_secret_value(), echo=config.sql_echo)
 
 
 def get_session():
