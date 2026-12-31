@@ -7,7 +7,7 @@ from core.config import Settings
 
 @pytest.mark.parametrize(
     ("service_env", "expected"),
-    [("development", True), ("production", False), ("ci", False), ("", False)],
+    [("development", True), ("PROD", False), ("ci", False), ("", False)],
 )
 def test_sql_echo_is_on_only_in_development(service_env, expected):
     settings = Settings(
